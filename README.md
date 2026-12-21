@@ -24,9 +24,10 @@ View your app in AI Studio: https://ai.studio/apps/9470f6e0-64bd-45c2-b811-06cbd
 The **Build release APK** workflow signs a release build using the upload keystore. Add these repository Actions secrets before running it:
 
 - `KEYSTORE_BASE64`: base64-encoded keystore file
+- `GOOGLE_SERVICES_JSON_BASE64`: base64-encoded `google-services.json`
 - `STORE_PASSWORD`: keystore password
 - `KEY_PASSWORD`: key password for the `upload` alias
 
-In GitHub, open **Actions → Build release APK → Run workflow**. Download the `release-apk` artifact when the run completes. Never commit the keystore or its passwords.
+In GitHub, open **Actions → Build release APK → Run workflow**. Download the `release-apk` artifact when the run completes. Never commit the keystore, Firebase config, or their secrets.
 
 If you have already published your app in AI Studio, please [request an upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.

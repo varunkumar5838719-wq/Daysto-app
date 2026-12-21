@@ -16,6 +16,7 @@
 local.properties
 .env
 .aistudio/
+app/google-services.json
 debug.keystore
 *.jks
 *.keystore
