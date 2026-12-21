@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "CloudProfile": {
+      "title": "Cloud Profile",
+      "description": "Synced DaysTo member profile stored per authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Display name (1-60 chars)."
+        },
+        "handle": {
+          "type": "string",
+          "description": "Optional public handle without @ (max 30 chars)."
+        },
+        "bio": {
+          "type": "string",
+          "description": "Optional short bio (max 160 chars)."
+        },
+        "defaultTheme": {
+          "type": "string",
+          "description": "Default widget theme enum name."
+        },
+        "birthdayEpochDay": {
+          "type": "integer",
+          "description": "Optional epoch day for user's birthday."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "fullName", "createdAt", "updatedAt"]
+    },
+    "CloudCountdown": {
+      "title": "Cloud Countdown",
+      "description": "Synced countdown or count-up event scoped under a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shareCode": { "type": "string" },
+        "title": { "type": "string" },
+        "targetEpochDay": { "type": "integer" },
+        "targetHour": { "type": "integer" },
+        "targetMinute": { "type": "integer" },
+        "category": { "type": "string" },
+        "emoji": { "type": "string" },
+        "repeatYearly": { "type": "boolean" },
+        "countUp": { "type": "boolean" },
+        "themeStyle": { "type": "string" },
+        "overlayAlpha": { "type": "number" },
+        "startEpochDay": { "type": "integer" },
+        "sharedFriendNames": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "remindersEnabled": { "type": "boolean" },
+        "clientCreatedAtMillis": { "type": "integer" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "shareCode",
+        "title",
+        "targetEpochDay",
+        "category",
+        "emoji",
+        "repeatYearly",
+        "countUp",
+        "themeStyle",
+        "overlayAlpha",
+        "startEpochDay",
+        "pinned",
+        "archived",
+        "remindersEnabled",
+        "clientCreatedAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudChecklistItem": {
+      "title": "Cloud Checklist Item",
+      "description": "Synced prep checklist item linked to a countdown by shareCode.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "countdownShareCode": { "type": "string" },
+        "text": { "type": "string" },
+        "done": { "type": "boolean" },
+        "clientCreatedAtMillis": { "type": "integer" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "countdownShareCode",
+        "text",
+        "done",
+        "clientCreatedAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/CloudProfile" },
+      "description": "Private user profile document owned exclusively by {userId}."
+    },
+    "/users/{userId}/countdowns/{countdownId}": {
+      "schema": { "$ref": "#/entities/CloudCountdown" },
+      "description": "User-owned countdowns and count-up memories synced across devices."
+    },
+    "/users/{userId}/checklists/{itemId}": {
+      "schema": { "$ref": "#/entities/CloudChecklistItem" },
+      "description": "User-owned prep checklist items synced across devices."
+    }
+  }
+}

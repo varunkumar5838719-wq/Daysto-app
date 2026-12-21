@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidServerTs(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidCloudProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 60 &&
+        (!('handle' in data) || (data.handle is string && data.handle.size() <= 30)) &&
+        (!('bio' in data) || (data.bio is string && data.bio.size() <= 160)) &&
+        (!('defaultTheme' in data) || (data.defaultTheme is string && data.defaultTheme.size() <= 40)) &&
+        (!('birthdayEpochDay' in data) || data.birthdayEpochDay is int) &&
+        isValidServerTs(data.createdAt) &&
+        isValidServerTs(data.updatedAt);
+    }
+
+    function isValidCloudCountdown(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.shareCode is string && data.shareCode.size() >= 1 && data.shareCode.size() <= 40 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.targetEpochDay is int &&
+        (!('targetHour' in data) || (data.targetHour is int && data.targetHour >= 0 && data.targetHour <= 23)) &&
+        (!('targetMinute' in data) || (data.targetMinute is int && data.targetMinute >= 0 && data.targetMinute <= 59)) &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 30 &&
+        data.emoji is string && data.emoji.size() >= 1 && data.emoji.size() <= 16 &&
+        data.repeatYearly is bool &&
+        data.countUp is bool &&
+        data.themeStyle is string && data.themeStyle.size() >= 1 && data.themeStyle.size() <= 40 &&
+        data.overlayAlpha is number && data.overlayAlpha >= 0 && data.overlayAlpha <= 1 &&
+        data.startEpochDay is int &&
+        (!('sharedFriendNames' in data) || (data.sharedFriendNames is string && data.sharedFriendNames.size() <= 500)) &&
+        data.pinned is bool &&
+        data.archived is bool &&
+        data.remindersEnabled is bool &&
+        data.clientCreatedAtMillis is int &&
+        isValidServerTs(data.createdAt) &&
+        isValidServerTs(data.updatedAt);
+    }
+
+    function isValidCloudChecklistItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.countdownShareCode is string && data.countdownShareCode.size() >= 1 && data.countdownShareCode.size() <= 40 &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 200 &&
+        data.done is bool &&
+        data.clientCreatedAtMillis is int &&
+        isValidServerTs(data.createdAt) &&
+        isValidServerTs(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'fullName', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly([
+          'userId', 'fullName', 'handle', 'bio', 'defaultTheme', 'birthdayEpochDay',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidCloudProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidCloudProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName', 'handle', 'bio', 'defaultTheme', 'birthdayEpochDay', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /countdowns/{countdownId} {
+        allow get: if isOwner(userId) && isValidId(countdownId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(countdownId) &&
+          incoming().keys().hasAll([
+            'userId', 'shareCode', 'title', 'targetEpochDay', 'category', 'emoji',
+            'repeatYearly', 'countUp', 'themeStyle', 'overlayAlpha', 'startEpochDay',
+            'pinned', 'archived', 'remindersEnabled', 'clientCreatedAtMillis',
+            'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'shareCode', 'title', 'targetEpochDay', 'targetHour', 'targetMinute',
+            'category', 'emoji', 'repeatYearly', 'countUp', 'themeStyle', 'overlayAlpha',
+            'startEpochDay', 'sharedFriendNames', 'pinned', 'archived', 'remindersEnabled',
+            'clientCreatedAtMillis', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidCloudCountdown(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(countdownId) &&
+          isValidCloudCountdown(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'shareCode', 'title', 'targetEpochDay', 'targetHour', 'targetMinute',
+            'category', 'emoji', 'repeatYearly', 'countUp', 'themeStyle', 'overlayAlpha',
+            'startEpochDay', 'sharedFriendNames', 'pinned', 'archived', 'remindersEnabled',
+            'clientCreatedAtMillis', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(countdownId);
+      }
+
+      match /checklists/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(itemId) &&
+          incoming().keys().hasAll([
+            'userId', 'countdownShareCode', 'text', 'done',
+            'clientCreatedAtMillis', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'countdownShareCode', 'text', 'done',
+            'clientCreatedAtMillis', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidCloudChecklistItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(itemId) &&
+          isValidCloudChecklistItem(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'countdownShareCode', 'text', 'done', 'clientCreatedAtMillis', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_countdown"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_new_countdown_short"
+        android:shortcutLongLabel="@string/shortcut_new_countdown_long">
+        <intent
+            android:action="com.example.ACTION_NEW_COUNTDOWN"
+            android:targetPackage="com.aistudio.daysto.kwrpmv"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="spotlight_countdown"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_spotlight_short"
+        android:shortcutLongLabel="@string/shortcut_spotlight_long">
+        <intent
+            android:action="com.example.ACTION_SPOTLIGHT"
+            android:targetPackage="com.aistudio.daysto.kwrpmv"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+</shortcuts>

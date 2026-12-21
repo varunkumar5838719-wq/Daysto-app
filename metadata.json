@@ -1,0 +1,6 @@
+{
+  "name": "DaysTo",
+  "description": "Minimalist countdown & home screen widget designer with live themes, custom photo overlays, and shareable story cards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
